@@ -54,6 +54,10 @@ private slots:
 
 private:
 
+    // la classe de test (tests/tst_fpgauart.cpp) a besoin d'acceder au buffer
+    // et au parseur B pour les tester sans FPGA
+    friend class TestFpgaUart;
+
     QByteArray m_rxBuffer;
 
     // parsing B/C (appelés depuis onReadyRead)
