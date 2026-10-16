@@ -1,0 +1,44 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v5
+
+      - name: Install Qt6, CMake and socat
+        run: |
+          set -e
+          sudo apt-get update
+          sudo apt-get install -y qt6-base-dev qt6-serialport-dev cmake ninja-build socat
+
+      - name: Build the console program
+        run: |
+          set -e
+          cmake -S src -B build -G Ninja
+          cmake --build build
+
+      - name: Build the tests
+        run: |
+          set -e
+          cmake -S tests -B build-tests -G Ninja
+          cmake --build build-tests
+
+      - name: Run the tests (with two linked virtual serial ports instead of the FPGA)
+        run: |
+          set -e
+          socat pty,raw,echo=0,link=/tmp/ttyV0 pty,raw,echo=0,link=/tmp/ttyV1 &
+          for i in $(seq 1 50); do
+            if [ -e /tmp/ttyV0 ] && [ -e /tmp/ttyV1 ]; then break; fi
+            sleep 0.1
+          done
+          export FPGAUART_PORT_A=/tmp/ttyV0
+          export FPGAUART_PORT_B=/tmp/ttyV1
+          ctest --test-dir build-tests --output-on-failure --verbose
