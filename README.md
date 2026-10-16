@@ -98,6 +98,21 @@ What was validated and what wasn't:
 | Raw + hex debug logs | Validated |
 | `[TYPE][LEN][PAYLOAD]` parser | Written, **not tested with the real FPGA** (not enabled in `onReadyRead()` yet) |
 
+### Automated tests
+
+I don't have the board anymore, so I turned my hardware test into a QTest program (`tests/tst_fpgauart.cpp`) that GitHub Actions runs on every push. It reuses the same inputs as on the Basys3: `"a"`, `"HELLO\n"`, the bytes `01 02 03`, the message `01 05 HELLO` and the `"OK"` reply. Each check prints `OK ...`, or `ECHEC ... : obtenu X, attendu Y` and the test fails.
+
+| Test | What it checks |
+|---|---|
+| `sendWithoutPort` | Every send function returns -1 and emits the right error when no port is open |
+| `connectPortInvalid` | A port that doesn't exist gives `false`, no `connected` signal, and an `Open failed` error |
+| `xorChecksum` | `01^02^03 = 0x00`, `"HELLO" = 0x42` (checked by hand) |
+| `parseTypeLenPayload` | One message, two messages glued together, a message cut in two, an empty payload |
+| `loopbackWithVirtualPorts` | Two serial ports linked with `socat` replace the FPGA: the bytes sent by the API arrive intact, and an `"OK"` sent back comes out of `bytesReceived` |
+
+The loopback test only runs where the two virtual ports exist (the Linux CI), it is skipped on Windows.
+To reach the private parser and buffer, I added one line to the header: `friend class TestFpgaUart;`. Nothing else in the API changed.
+
 The hardest part was the beginning: I sent data and nothing showed up on the PC. I couldn't tell if the problem came from my code or from the FPGA. To find out, I wrote a temporary blocking receive function (`waitForReadyRead` + `QElapsedTimer`) and watched the RX/TX LEDs on the board. Once I was sure the FPGA was answering, I removed that helper and went back to the asynchronous signal/slot version.
 
 ## Repository structure
@@ -109,9 +124,13 @@ qt6-uart-fpga-api/
 │   ├── main.cpp            # console test program
 │   ├── fpgauart.h          # API declaration
 │   └── fpgauart.cpp        # API implementation
+├── tests/
+│   ├── CMakeLists.txt      # builds the test program with Qt6::Test
+│   └── tst_fpgauart.cpp    # self-checking QTest tests
 ├── docs/
 │   └── images/             # console capture from the hardware test
-├── .github/workflows/      # CI build
+├── .github/workflows/
+│   └── build.yml           # CI: build + tests on Ubuntu
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -134,6 +153,21 @@ cmake --build build
 
 On Linux, Qt is usually found without `CMAKE_PREFIX_PATH`, and the port shows up as `/dev/ttyUSB0`.
 
+**Run the tests:**
+
+```bash
+cmake -S tests -B build-tests -DCMAKE_PREFIX_PATH=C:/Qt/6.10.1/mingw_64
+cmake --build build-tests
+ctest --test-dir build-tests --output-on-failure
+```
+
+On Linux you can also run the loopback test, the same way as in `.github/workflows/build.yml`:
+
+```bash
+socat pty,raw,echo=0,link=/tmp/ttyV0 pty,raw,echo=0,link=/tmp/ttyV1 &
+FPGAUART_PORT_A=/tmp/ttyV0 FPGAUART_PORT_B=/tmp/ttyV1 ctest --test-dir build-tests --output-on-failure
+```
+
 Expected output with the board plugged in:
 
 ```
@@ -151,7 +185,8 @@ TX bytes a= 1  HELLO= 6
 - 9600 baud is slow. The API accepts other baud rates but I only tested 9600.
 - It's a console program. The next step was plugging the class into a Qt GUI.
 - No automatic reconnection if the cable is unplugged.
-- Things I'd add: unit tests with QTest, timestamped logs that can be exported, and an automatic port scan.
+- The automated tests use virtual ports, not the real board. They check my code, not the FPGA side or real line timing.
+- Things I'd add: timestamped logs that can be exported, and an automatic port scan.
 
 ## Author
 
