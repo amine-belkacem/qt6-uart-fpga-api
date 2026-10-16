@@ -1,0 +1,55 @@
+# --- Build folders (CMake / Qt Creator) ---
+build/
+build-*/
+out/
+cmake-build-*/
+
+# --- CMake generated files ---
+CMakeCache.txt
+CMakeCache.txt.prev
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+compile_commands.json
+build.ninja
+.ninja_deps
+.ninja_log
+qtcsettings.cmake
+
+# --- Qt generated files (moc / uic / rcc) ---
+*_autogen/
+moc_*.cpp
+moc_*.h
+ui_*.h
+qrc_*.cpp
+*.moc
+
+# --- Qt Creator user settings ---
+*.user
+*.user.*
+.qtcreator/
+.qtc_clangd/
+
+# --- Compiled objects and binaries (MinGW / MSVC / Linux) ---
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.exp
+
+# --- Editors and OS ---
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# --- Office temp files (Word lock files like ~$rapport.docx) ---
+~$*
