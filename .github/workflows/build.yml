@@ -41,4 +41,10 @@ jobs:
           done
           export FPGAUART_PORT_A=/tmp/ttyV0
           export FPGAUART_PORT_B=/tmp/ttyV1
-          ctest --test-dir build-tests --output-on-failure --verbose
+          # I keep the ctest result, but also show the failed checks in the run summary
+          set +e
+          ctest --test-dir build-tests --output-on-failure --verbose > ctest.log 2>&1
+          status=$?
+          cat ctest.log
+          grep -E "FAIL!|ECHEC" ctest.log | sed 's/^/::error::/'
+          exit $status
