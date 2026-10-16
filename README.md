@@ -1,6 +1,6 @@
 # Qt6 UART API – PC ↔ FPGA serial link
 
-[![Build](https://github.com/Amine552135/qt6-uart-fpga-api/actions/workflows/build.yml/badge.svg)](https://github.com/Amine552135/qt6-uart-fpga-api/actions/workflows/build.yml)
+[![Build](https://github.com/amine-belkacem/qt6-uart-fpga-api/actions/workflows/build.yml/badge.svg)](https://github.com/amine-belkacem/qt6-uart-fpga-api/actions/workflows/build.yml)
 
 A small C++/Qt6 class (`FpgaUart`) that handles the serial link between a PC and a Basys3 FPGA board over UART.
 It opens and configures the port, sends ASCII or raw bytes, and reports everything the FPGA sends back in both raw and hex form so the link is easy to debug.
@@ -192,5 +192,5 @@ TX bytes a= 1  HELLO= 6
 
 **Mohamed Amine Belkacem**, engineering student in embedded and communicating electronic systems, Université de Lorraine.
 
-- GitHub: [Amine552135](https://github.com/Amine552135)
+- GitHub: [amine-belkacem](https://github.com/amine-belkacem)
 - LinkedIn: [mohamed-amine-belkacem](https://www.linkedin.com/in/mohamed-amine-belkacem-262582391)
