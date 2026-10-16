@@ -42,13 +42,17 @@ static QString toStr(const T& v)          { return QString::number(v); }
     } while (0)
 
 // lit sur un QSerialPort jusqu'a avoir n octets (ou timeout)
+// QSerialPort::write() est asynchrone : les octets ne partent que quand la boucle
+// d'evenements Qt tourne (dans main.cpp c'est a.exec()). Ici il n'y en a pas,
+// donc je la fais tourner a la main avec processEvents() pendant l'attente.
 static QByteArray readExactly(QSerialPort& port, int n, int timeoutMs = 2000)
 {
     QByteArray all;
     QElapsedTimer timer;
     timer.start();
     while (all.size() < n && timer.elapsed() < timeoutMs) {
-        if (port.waitForReadyRead(50))
+        QCoreApplication::processEvents();
+        if (port.waitForReadyRead(20))
             all += port.readAll();
     }
     return all;
